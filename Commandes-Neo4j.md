@@ -6,23 +6,20 @@ CREATE CONSTRAINT FOR (p:Person) REQUIRE p.name IS UNIQUE;
 
 
 Créer les personnes : 
-LOAD CSV WITH HEADERS FROM 'file:///Users/dorianfitton/Documents/Cours_Télécom/NoSQL_project_GDELT/data/df_gkg_with_headers.csv' AS row
-WITH split(row.Persons, ';') AS names
-UNWIND names AS name
-MERGE (:Person {name: name})
+load csv with headers from 'http://localhost:11001/project-2dbdf037-690d-40e5-a7ba-b75903d9e728/df_gkg_with_headers.csv' as row
+with split(row.Persons, ';') as names
+unwind(names) as name
+merge (:Person {name:name})
 
 Créer les Sources : 
-load csv with headers from 'file:///Users/dorianfitton/Documents/Cours_Télécom/NoSQL_project_GDELT/data/df_gkg_with_headers.csv' as row
-with row
-where row.SourceCommonName is not null
-MERGE (s:Source {
-    commonName: row.SourceCommonName
-    })
+load csv with headers from 'http://localhost:11001/project-2dbdf037-690d-40e5-a7ba-b75903d9e728/df_gkg_with_headers.csv' as row
+with row.SourceCommonName as scn
+merge (:Source {commonName:scn})
 
 Créer la relation entre Personnes et Sources:
-LOAD CSV WITH HEADERS FROM "file:///Users/dorianfitton/Documents/Cours_Télécom/NoSQL_project_GDELT/data/df_gkg_with_headers.csv" AS ligne
-WITH ligne.Persons AS persons, ligne.SourceCommonName AS source
-UNWIND split(persons, ";") as name
-MERGE (p:Person {name: name})
-MERGE (s:Source {commonName: source})
-CREATE (s)-[:CITED]->(p);
+load csv with headers from 'http://localhost:11001/project-2dbdf037-690d-40e5-a7ba-b75903d9e728/df_gkg_with_headers.csv' as row
+with row.Persons as persons, row.SourceCommonName as scn
+unwind split(persons, ';') as person
+merge (p:Person {name: person})
+merge (s:Source {commonName: scn})
+create (s)-[:CITED]->(p)
